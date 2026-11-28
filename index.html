@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B1 English Practice – Nghe · Nói · Đọc · Viết</title>
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--ink:#1c2333;--mut:#5b6478;--pri:#2563eb;--pri2:#7c3aed;--ok:#16a34a;--bad:#dc2626;--line:#e3e8f2}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2e;--ink:#e8ecf5;--mut:#9aa5bd;--line:#26304a;--pri:#5b8cff;--pri2:#a78bfa}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{background:linear-gradient(120deg,var(--pri),var(--pri2));color:#fff;padding:28px 16px 64px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2.2rem)}
+header p{margin:0;opacity:.9}
+main{max-width:820px;margin:-44px auto 40px;padding:0 14px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+nav button{border:0;border-radius:14px;padding:12px 4px;background:var(--card);color:var(--ink);font:600 .95rem inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px #0001}
+nav button small{display:block;font-weight:400;color:var(--mut);font-size:.75rem}
+nav button.on{background:var(--pri);color:#fff}nav button.on small{color:#dbe6ff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+h2{margin:0 0 4px}h3{margin:18px 0 8px}
+.mut{color:var(--mut);font-size:.92rem}
+.btn{border:0;border-radius:10px;padding:10px 16px;background:var(--pri);color:#fff;font:600 .95rem inherit;font-family:inherit;cursor:pointer;margin:4px 6px 4px 0}
+.btn.alt{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+.btn:disabled{opacity:.5}
+.btn.rec{background:var(--bad)}
+.q{margin:14px 0;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.q label{display:block;padding:6px 10px;margin:4px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.q label.ok{background:#16a34a22;border-color:var(--ok)}.q label.no{background:#dc262622;border-color:var(--bad)}
+.exp{font-size:.88rem;color:var(--mut);margin-top:4px}
+textarea{width:100%;min-height:170px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:1rem/1.6 inherit;font-family:inherit;resize:vertical}
+.fb{margin-top:14px;padding:14px;border-radius:12px;background:var(--bg);border-left:4px solid var(--pri2);white-space:normal}
+.score{font-size:1.2rem;font-weight:700;margin:8px 0}
+.pass{background:var(--bg);padding:14px;border-radius:12px}
+.hide{display:none}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);max-width:480px;width:92%}
+dialog input{width:100%;padding:9px;margin:4px 0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+footer{text-align:center;color:var(--mut);font-size:.82rem;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎧🗣️📖✍️ B1 English Practice</h1>
+  <p>Ôn luyện 4 kỹ năng · Có phản hồi AI tự động</p>
+</header>
+<main>
+  <nav id="tabs">
+    <button data-t="L" class="on">🎧 Nghe<small>Listening</small></button>
+    <button data-t="S">🗣️ Nói<small>Speaking</small></button>
+    <button data-t="R">📖 Đọc<small>Reading</small></button>
+    <button data-t="W">✍️ Viết<small>Writing</small></button>
+  </nav>
+
+  <section id="L" class="card">
+    <h2>Listening</h2><p class="mut">Bấm Nghe (có thể nghe 2–3 lần), rồi trả lời câu hỏi.</p>
+    <button class="btn" id="play">▶ Nghe bài</button>
+    <button class="btn alt" id="slow">🐢 Nghe chậm</button>
+    <button class="btn alt" id="stop">■ Dừng</button>
+    <div id="Lq"></div>
+    <button class="btn" onclick="check('L')">Kiểm tra đáp án</button>
+    <div id="Lres"></div>
+    <div id="Ltx" class="pass hide"></div>
+  </section>
+
+  <section id="S" class="card hide">
+    <h2>Speaking</h2><p class="mut">Chọn đề, bấm Ghi âm và nói 1–2 phút (dùng Chrome/Edge). Không có micro? Hãy gõ vào ô bên dưới.</p>
+    <div class="pass" id="Sprompt"></div>
+    <button class="btn alt" id="Snew">🔄 Đề khác</button>
+    <button class="btn" id="rec">🎙 Ghi âm</button>
+    <h3>Bài nói của bạn</h3>
+    <textarea id="Stext" placeholder="Lời nói của bạn sẽ hiện ở đây..."></textarea>
+    <button class="btn" onclick="feedback('S')">🤖 Nhận feedback AI</button>
+    <div id="Sfb"></div>
+  </section>
+
+  <section id="R" class="card hide">
+    <h2>Reading</h2><p class="mut" id="Rtitle"></p>
+    <div class="pass" id="Rpass"></div>
+    <div id="Rq"></div>
+    <button class="btn" onclick="check('R')">Kiểm tra đáp án</button>
+    <div id="Rres"></div>
+  </section>
+
+  <section id="W" class="card hide">
+    <h2>Writing</h2>
+    <div class="pass" id="Wprompt"></div>
+    <button class="btn alt" id="Wnew">🔄 Đề khác</button>
+    <h3>Bài viết của bạn <span class="mut" id="wc">(0 từ)</span></h3>
+    <textarea id="Wtext" placeholder="Viết bài của bạn ở đây..."></textarea>
+    <button class="btn" onclick="feedback('W')">🤖 Nhận feedback AI</button>
+    <div id="Wfb"></div>
+  </section>
+
+  <p style="text-align:center"><button class="btn alt" id="cfg">⚙️ Cài đặt AI (dành cho giáo viên)</button></p>
+</main>
+
+<dialog id="dlg">
+  <h3>Cài đặt AI feedback</h3>
+  <p class="mut">Cách an toàn nhất: dùng <b>Proxy URL</b> (Cloudflare Worker) giữ API key bí mật. Hoặc để học sinh/giáo viên nhập API key riêng (lưu trong trình duyệt của người đó, không đưa lên GitHub).</p>
+  <label>Proxy URL (ưu tiên)<input id="cProxy" placeholder="https://ten-worker.ten-ban.workers.dev"></label>
+  <label>Hoặc Anthropic API key<input id="cKey" type="password" placeholder="sk-ant-..."></label>
+  <label>Model<input id="cModel" placeholder="claude-haiku-5-5"></label>
+  <button class="btn" id="save">Lưu</button><button class="btn alt" onclick="dlg.close()">Đóng</button>
+</dialog>
+<footer>B1 English Practice · Made for teaching · Giáo viên có thể sửa nội dung trong phần DATA của file index.html</footer>
+
+<script>
+/* ============ DATA – giáo viên chỉnh sửa tại đây ============ */
+const DATA={
+ L:{text:"Last Saturday, my family went to Da Lat by bus. We left at six o'clock in the morning and arrived at noon. It was cold, so we bought warm jackets at the market. In the afternoon we visited a flower garden, and my little sister took a lot of photos. In the evening we ate hot pot at a small restaurant. On Sunday we went home. It was a tiring trip, but I want to come back next year.",
+  qs:[{q:"How did the family travel?",o:["By train","By bus","By plane","By motorbike"],a:1,e:"'went to Da Lat by bus'"},
+      {q:"Why did they buy warm jackets?",o:["It was cold","It was raining","They were on sale","They lost their jackets"],a:0,e:"'It was cold, so we bought warm jackets'"},
+      {q:"Who took a lot of photos?",o:["The writer","The father","The little sister","The mother"],a:2,e:"'my little sister took a lot of photos'"},
+      {q:"What did they eat in the evening?",o:["Noodles","Pizza","Fried rice","Hot pot"],a:3,e:"'we ate hot pot'"}]},
+ R:{title:"Should students use phones at school?",
+  text:"Many schools in Viet Nam are now discussing whether students should use smartphones in class. Some teachers think phones are a big distraction because students check messages instead of listening. However, other teachers say phones can be useful learning tools. Students can look up new words, watch short educational videos and use apps to practise English. One school in Hue allows phones only in the last ten minutes of a lesson, and teachers say this rule works well. Experts suggest that schools should not ban phones completely but teach students how to use them responsibly.",
+  qs:[{q:"What is the main idea of the text?",o:["Phones should be banned everywhere","Schools are discussing how phones should be used in class","Teachers dislike all technology","Students never study with phones"],a:1,e:"Đoạn đầu nêu cuộc thảo luận về việc dùng điện thoại trong lớp."},
+      {q:"Why do some teachers think phones are bad?",o:["They are expensive","They break easily","They distract students","They are too heavy"],a:2,e:"'a big distraction'"},
+      {q:"When does the school in Hue allow phones?",o:["All day","Never","In the first ten minutes","In the last ten minutes of a lesson"],a:3,e:"'only in the last ten minutes of a lesson'"},
+      {q:"'Responsibly' is closest in meaning to…",o:["in a careful and sensible way","very quickly","without help","for a short time"],a:0,e:"responsibly = một cách có trách nhiệm, cẩn thận."}]},
+ S:[{t:"Describe a hobby you enjoy.",c:["What is it?","When did you start?","Why do you enjoy it?","Would you recommend it to others?"]},
+    {t:"Talk about a memorable trip you took.",c:["Where did you go and who with?","What did you do there?","What made it memorable?"]},
+    {t:"Describe a person who has helped you.",c:["Who is the person?","How did they help you?","How did you feel afterwards?"]}],
+ W:[{t:"Email to a friend (80–100 words): Tell your friend about your last holiday. Say where you went, what you did and what you liked most.",min:80},
+    {t:"Short story (100–120 words): Begin with 'When I opened the door, I couldn't believe my eyes.' Use the past simple and the past perfect.",min:100}]
+};
+/* ================================================================ */
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// Tabs
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['L','S','R','W'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t));
+ speechSynthesis.cancel();
+});
+
+// MCQ builder + checker
+function build(k){
+ $(k+'q').innerHTML=DATA[k].qs.map((x,i)=>`<div class="q"><b>${i+1}. ${x.q}</b>`+x.o.map((o,j)=>`<label><input type="radio" name="${k}${i}" value="${j}"> ${o}</label>`).join('')+`<div class="exp hide" id="${k}e${i}">💡 ${x.e}</div></div>`).join('');
+}
+function check(k){
+ let s=0;
+ DATA[k].qs.forEach((x,i)=>{
+  const ls=document.querySelectorAll(`input[name="${k}${i}"]`);
+  ls.forEach((r,j)=>{const l=r.parentElement;l.classList.remove('ok','no');
+   if(j===x.a)l.classList.add('ok'); else if(r.checked)l.classList.add('no');
+   if(r.checked&&j===x.a)s++;});
+  $(k+'e'+i).classList.remove('hide');
+ });
+ const n=DATA[k].qs.length;
+ $(k+'res').innerHTML=`<div class="score">Kết quả: ${s}/${n} ${s===n?'🎉 Xuất sắc!':s>=n/2?'👍 Khá tốt!':'💪 Cố gắng thêm nhé!'}</div>`;
+ if(k==='L'){$('Ltx').innerHTML='<b>Transcript:</b> '+DATA.L.text;$('Ltx').classList.remove('hide')}
+}
+build('L');build('R');
+$('Rtitle').textContent=DATA.R.title;$('Rpass').textContent=DATA.R.text;
+
+// Listening (text-to-speech)
+function speak(rate){
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(DATA.L.text);u.lang='en-GB';u.rate=rate;
+ const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'));if(v)u.voice=v;
+ speechSynthesis.speak(u);
+}
+$('play').onclick=()=>speak(.95);$('slow').onclick=()=>speak(.7);$('stop').onclick=()=>speechSynthesis.cancel();
+
+// Speaking
+let si=0;
+function showS(){const p=DATA.S[si];$('Sprompt').innerHTML=`<b>${p.t}</b><br>You should say:<ul>${p.c.map(c=>`<li>${c}</li>`).join('')}</ul>`}
+$('Snew').onclick=()=>{si=(si+1)%DATA.S.length;showS()};showS();
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false;
+$('rec').onclick=()=>{
+ if(!SR){alert('Trình duyệt chưa hỗ trợ ghi âm → hãy dùng Chrome/Edge hoặc gõ bài nói vào ô bên dưới.');return}
+ if(on){rec.stop();return}
+ rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)$('Stext').value+=(($('Stext').value?' ':'')+e.results[i][0].transcript.trim())};
+ rec.onstart=()=>{on=true;$('rec').textContent='⏹ Dừng ghi âm';$('rec').classList.add('rec')};
+ rec.onend=()=>{on=false;$('rec').textContent='🎙 Ghi âm';$('rec').classList.remove('rec')};
+ rec.start();
+};
+
+// Writing
+let wi=0;
+function showW(){$('Wprompt').innerHTML='<b>'+DATA.W[wi].t+'</b>'}
+$('Wnew').onclick=()=>{wi=(wi+1)%DATA.W.length;showW()};showW();
+const wcount=t=>(t.trim().match(/\S+/g)||[]).length;
+$('Wtext').oninput=()=>$('wc').textContent=`(${wcount($('Wtext').value)} từ)`;
+
+// Settings
+$('cfg').onclick=()=>{$('cProxy').value=store.get('proxy');$('cKey').value=store.get('key');$('cModel').value=store.get('model');$('dlg').showModal()};
+$('save').onclick=()=>{store.set('proxy',$('cProxy').value.trim());store.set('key',$('cKey').value.trim());store.set('model',$('cModel').value.trim());$('dlg').close()};
+
+// AI feedback
+const SYS="You are a friendly, encouraging English teacher for Vietnamese high-school students at CEFR B1. Reply in Vietnamese, but keep English examples in English. Be concise and specific. Use exactly these sections with **bold** titles: **Điểm tổng (x/10)** (give one line each for Nội dung, Từ vựng, Ngữ pháp, Mạch lạc/Lưu loát), **Điểm mạnh**, **Lỗi cần sửa** (quote the error → corrected version → short reason), **Viết lại tốt hơn** (an improved B1 version of 1–2 sentences), **Gợi ý luyện tập** (2 tips). If the text came from speech recognition, ignore punctuation and capitalisation and judge fluency/ideas instead.";
+async function callAI(user){
+ const p=store.get('proxy'),k=store.get('key');
+ if(p){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:SYS,prompt:user})});const j=await r.json();return j.text||(j.content&&j.content.map(c=>c.text||'').join(''))||''}
+ if(k){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:store.get('model')||'claude-haiku-5-5',max_tokens:1000,system:SYS,messages:[{role:'user',content:user}]})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.content.map(c=>c.text||'').join('')}
+ return null;
+}
+function localCheck(t,min){
+ const n=wcount(t),sents=(t.match(/[.!?]+/g)||[]).length;
+ const conn=['because','however','although','but','so','when','after','before','then','finally'].filter(w=>new RegExp('\\b'+w+'\\b','i').test(t));
+ const pp=/\bhad\s+\w+(ed|en|ne|wn|t)\b/i.test(t);
+ return `**Kiểm tra nhanh (chưa bật AI)**<br>• Số từ: ${n}${min?` / tối thiểu ${min} ${n>=min?'✅':'⚠️'}`:''}<br>• Số câu: ${sents}<br>• Từ nối đã dùng: ${conn.join(', ')||'chưa có – hãy thêm because, however, so...'}<br>• Thì quá khứ hoàn thành: ${pp?'có dùng ✅':'chưa thấy'}<br><i>Hãy nhờ giáo viên bật AI trong ⚙️ Cài đặt để nhận nhận xét chi tiết.</i>`;
+}
+async function feedback(k){
+ const box=$(k+'fb'),t=$(k+'text').value.trim(),min=k==='W'?DATA.W[wi].min:0;
+ if(wcount(t)<(k==='W'?20:10)){box.innerHTML='<div class="fb">Hãy viết/nói nhiều hơn một chút để AI có thể nhận xét nhé 🙂</div>';return}
+ box.innerHTML='<div class="fb">⏳ AI đang chấm bài...</div>';
+ const task=k==='W'?DATA.W[wi].t:DATA.S[si].t;
+ try{
+  const out=await callAI(`Skill: ${k==='W'?'Writing':'Speaking'}\nTask: ${task}\nStudent's ${k==='W'?'text':'transcript'} (${wcount(t)} words):\n"""${t}"""`);
+  const html=out?esc(out).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>'):localCheck(t,min);
+  box.innerHTML='<div class="fb">'+html+'</div>';
+ }catch(e){box.innerHTML='<div class="fb">⚠️ Không kết nối được AI ('+esc(String(e.message))+').<br><br>'+localCheck(t,min)+'</div>'}
+}
+</script>
+</body>
+</html>
